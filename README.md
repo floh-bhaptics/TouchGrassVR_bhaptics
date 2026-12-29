@@ -13,6 +13,3 @@ bHaptics support for Touch Grass VR Simulator. Feel the grass on every single fi
 
 ## Settings
 In `UserData/MelonPreferences.cfg`: `Intensity`, `GrassIntensity` and `GrassHeightOffset`. PageUp/PageDown changes the grass height in the game.
-
-## Building
-Set `GameDir` in the .csproj to your game folder.
