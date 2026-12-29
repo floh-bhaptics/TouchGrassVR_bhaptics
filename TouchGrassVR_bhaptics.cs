@@ -17,7 +17,7 @@ namespace TouchGrassVR_bhaptics
     /// <summary>Everything that touches game code lives in HandEffects.cs.</summary>
     public class TouchGrassVR_bhaptics : MelonMod
     {
-        public const string ModVersion = "0.9.0";
+        public const string ModVersion = "1.0.0";
 
         public static MelonPreferences_Entry<float> grassOffset;
         public static MelonPreferences_Entry<float> intensity;
