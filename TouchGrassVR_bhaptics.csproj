@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Mono game (not Il2Cpp): .NET Framework 4.8, MelonLoader net35, and the game's own assemblies from the Managed folder.
+       Adjust GameDir if the game lives somewhere else, the *_Data folder is found automatically. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>TouchGrassVR_bhaptics</AssemblyName>
+    <RootNamespace>TouchGrassVR_bhaptics</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DebugType>none</DebugType>
+
+    <GameDir Condition="'$(GameDir)' == ''">G:\SteamLibrary\steamapps\common\Touch Grass Simulator VR</GameDir>
+    <DataDir Condition="'$(DataDir)' == '' And Exists('$(GameDir)')">$([System.IO.Directory]::GetDirectories('$(GameDir)', '*_Data'))</DataDir>
+    <GameModsDir>$(GameDir)\Mods\</GameModsDir>
+    <ManagedDir>$(DataDir)\Managed</ManagedDir>
+    <MelonDir>$(GameDir)\MelonLoader\net35</MelonDir>
+  </PropertyGroup>
+
+  <!-- Files that go into the Mods folder / the release ZIP -->
+  <ItemGroup>
+    <ModFiles Include="$(MSBuildProjectDirectory)\bhaptics_library.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="0Harmony">
+      <HintPath>$(MelonDir)\0Harmony.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MelonLoader">
+      <HintPath>$(MelonDir)\MelonLoader.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>$(ManagedDir)\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.XRModule">
+      <HintPath>$(ManagedDir)\UnityEngine.XRModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <!-- Newer Unity versions build their DLLs against netstandard 2.1, which .NET Framework doesn't come with.
+       Without the game's own copy you'd get "type 'Object' is defined in an assembly that is not referenced". -->
+  <ItemGroup Condition="Exists('$(ManagedDir)\netstandard.dll')">
+    <Reference Include="netstandard">
+      <HintPath>$(ManagedDir)\netstandard.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')" Text="Game not found: $(ManagedDir)\Assembly-CSharp.dll does not exist. Set GameDir / DataDir in the .csproj." />
+    <Error Condition="!Exists('$(MelonDir)\MelonLoader.dll')" Text="MelonLoader not found in $(MelonDir). Install MelonLoader into the game first." />
+  </Target>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <ModFiles Include="$(TargetPath)" />
+    </ItemGroup>
+
+    <!-- 1. Copy the DLLs into the game's Mods folder -->
+    <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(GameModsDir)" SkipUnchangedFiles="false" Condition="Exists('$(GameModsDir)')" />
+    <Message Importance="high" Text="Copied mod DLLs to $(GameModsDir)" Condition="Exists('$(GameModsDir)')" />
+    <Warning Text="Mods folder not found, skipped copy: $(GameModsDir)" Condition="!Exists('$(GameModsDir)')" />
+
+    <!-- 2. Create the release ZIP (DLLs at the root, unzip straight into Mods) -->
+    <RemoveDir Directories="$(TargetDir)zip" />
+    <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(TargetDir)zip" />
+    <MakeDir Directories="$(MSBuildProjectDirectory)\Releases" />
+    <ZipDirectory SourceDirectory="$(TargetDir)zip" DestinationFile="$(MSBuildProjectDirectory)\Releases\$(AssemblyName).zip" Overwrite="true" />
+    <Message Importance="high" Text="Created $(MSBuildProjectDirectory)\Releases\$(AssemblyName).zip" />
+  </Target>
+
+</Project>
