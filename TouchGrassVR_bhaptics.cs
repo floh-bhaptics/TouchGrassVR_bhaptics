@@ -14,13 +14,14 @@ using UnityEngine;
 
 namespace TouchGrassVR_bhaptics
 {
-    /// <summary>TEST VERSION: finds out what the game's hands and grass look like, and tries fingertip haptics.</summary>
+    /// <summary>Everything that touches game code lives in HandEffects.cs.</summary>
     public class TouchGrassVR_bhaptics : MelonMod
     {
-        public const string ModVersion = "0.3.0";
+        public const string ModVersion = "0.9.0";
 
         public static MelonPreferences_Entry<float> grassOffset;
         public static MelonPreferences_Entry<float> intensity;
+        public static MelonPreferences_Entry<float> grassIntensity;
         public static MelonPreferences_Entry<bool> showMarkers;
 
         private bool active;
@@ -42,10 +43,9 @@ namespace TouchGrassVR_bhaptics
         {
             var category = MelonPreferences.CreateCategory("TouchGrassVR_bhaptics");
             grassOffset = category.CreateEntry("GrassHeightOffset", 0.02f, "Raises (+) or lowers (-) the grass for the fingertip check, in meters");
-            intensity = category.CreateEntry("Intensity", 1f, "Intensity factor (1 = normal, 2 = twice as strong)");
-            showMarkers = category.CreateEntry("ShowMarkers", true, "Show a small ball on every tracked fingertip");
-            var appId = category.CreateEntry("AppId", "0fV9Kade5nuBbn40uHhr", "bHaptics app ID (test version: borrowed from GreenHellVR_bhaptics)");
-            var apiKey = category.CreateEntry("ApiKey", "SYu6gMVrlO6gcr988Wnz", "bHaptics API key");
+            intensity = category.CreateEntry("Intensity", 1f, "Intensity of the glove effects (1 = normal, 2 = twice as strong)");
+            grassIntensity = category.CreateEntry("GrassIntensity", 1f, "Intensity of the grass alone (1 = normal, 2 = twice as strong)");
+            showMarkers = category.CreateEntry("ShowFingertips", false, "Show a small ball on every fingertip (F10)");
 
             LoggerInstance.Msg($"Game: '{Application.companyName}' / '{Application.productName}' {Application.version}, Unity {Application.unityVersion}");
             if (AccessTools.TypeByName("GrassTouchingManager") == null)
@@ -53,16 +53,15 @@ namespace TouchGrassVR_bhaptics
                 LoggerInstance.Error("GrassTouchingManager not found, this is not the right game.");
                 return;
             }
-            LoggerInstance.Msg("Keys: F8 = scan again, F9 = motor test, F10 = fingertip balls on/off, PageUp/PageDown = grass height +/- 1 cm");
-            Gloves.Start(appId.Value, apiKey.Value);
+            LoggerInstance.Msg("Keys: F10 = fingertip balls on/off, PageUp/PageDown = grass height +/- 1 cm");
+            Haptics.Start();
             Guard(Init);
             active = true;
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)] private void Init() => HandProbe.Init(HarmonyInstance);
-        [MethodImpl(MethodImplOptions.NoInlining)] private void Tick() => HandProbe.Tick();
-        [MethodImpl(MethodImplOptions.NoInlining)] private void Rescan() => HandProbe.RequestScan(0f);
-        [MethodImpl(MethodImplOptions.NoInlining)] private void NewScene() => HandProbe.RequestScan(3f);
+        [MethodImpl(MethodImplOptions.NoInlining)] private void Init() => HandEffects.Init(HarmonyInstance);
+        [MethodImpl(MethodImplOptions.NoInlining)] private void Tick() => HandEffects.Tick();
+        [MethodImpl(MethodImplOptions.NoInlining)] private void NewScene() => HandEffects.RequestScan(3f);
 
         private void Guard(Action action)
         {
@@ -72,15 +71,12 @@ namespace TouchGrassVR_bhaptics
 
         public override void OnSceneWasInitialized(int buildIndex, string sceneName)
         {
-            LoggerInstance.Msg($"Scene: {sceneName} ({buildIndex})");
             if (active) Guard(NewScene);
         }
 
         public override void OnUpdate()
         {
             if (!active) return;
-            if (Pressed(0x77)) Guard(Rescan);                                                   // F8
-            if (Pressed(0x78)) Gloves.RequestMotorTest();                                       // F9
             if (Pressed(0x79)) showMarkers.Value = !showMarkers.Value;                          // F10
             if (Pressed(0x21)) ChangeOffset(0.01f);                                             // PageUp
             if (Pressed(0x22)) ChangeOffset(-0.01f);                                            // PageDown
@@ -98,6 +94,6 @@ namespace TouchGrassVR_bhaptics
             if (active) Guard(Tick);
         }
 
-        public override void OnApplicationQuit() => Gloves.Stop();
+        public override void OnApplicationQuit() => Haptics.Stop();
     }
 }

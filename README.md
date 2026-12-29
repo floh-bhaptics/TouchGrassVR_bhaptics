@@ -1,8 +1,18 @@
 # TouchGrassVR_bhaptics
-bHaptics TactGlove support for Touch Grass VR Simulator. **Test version**, needs MelonLoader.
+bHaptics support for Touch Grass VR Simulator. Feel the grass on every single finger with the TactGloves (DK2 and DK3).
 
-Unzip into the game's `Mods` folder and start the game. The connected gloves play every motor once to show that the mod is working.
+## Installation
+1. Install [MelonLoader](https://melonwiki.xyz/#/?id=automated-installation) on `Touch Grass VR Simulator.exe`.
+2. Unzip the release into the `Mods` folder of the game.
+3. Start the game. A heartbeat shows you that the mod is working.
 
-Keys: F8 = scan again, F9 = motor test, F10 = fingertip balls on/off, PageUp/PageDown = grass height +/- 1 cm
+## Effects
+- Grass on each fingertip and the palm, depending on how fast you move
+- Gift boxes breaking open
+- A celebration for flowers, combos, finished rounds and achievements
 
-Building: set `GameDir` in the .csproj to your game folder.
+## Settings
+In `UserData/MelonPreferences.cfg`: `Intensity`, `GrassIntensity` and `GrassHeightOffset`. PageUp/PageDown changes the grass height in the game.
+
+## Building
+Set `GameDir` in the .csproj to your game folder.

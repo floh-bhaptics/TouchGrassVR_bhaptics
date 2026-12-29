@@ -47,10 +47,6 @@
       <HintPath>$(ManagedDir)\UnityEngine.PhysicsModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="UnityEngine.XRModule">
-      <HintPath>$(ManagedDir)\UnityEngine.XRModule.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
   </ItemGroup>
   <!-- Newer Unity versions build their DLLs against netstandard 2.1, which .NET Framework doesn't come with.
        Without the game's own copy you'd get "type 'Object' is defined in an assembly that is not referenced". -->
